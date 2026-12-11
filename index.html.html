@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Christmas Gift</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        /* Christmas background */
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            background: radial-gradient(
+                circle, #235b4c, #071c1b
+            );
+            background-attachment: fixed;
+            font-family: Georgia, serif;
+            color: white;
+            text-align: center;
+            overflow-x: hidden;
+            padding: 20px;
+        }
+
+        /* Christmas heading */
+
+        h1 {
+            font-size: clamp(26px, 5vw, 55px);
+            color: #ffe3a2;
+            margin: 15px 0 10px;
+            z-index: 1;
+        }
+
+        #message {
+            font-size: clamp(15px, 2.5vw, 20px);
+            max-width: 600px;
+            line-height: 1.5;
+            padding: 0 10px;
+            z-index: 1;
+        }
+
+        /* Main responsive container */
+
+        .container {
+
+            --box-width: clamp(140px, 40vw, 260px);
+
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            margin: 20px auto;
+            z-index: 1;
+        }
+
+        /* Hidden photo container */
+
+        .photo-container {
+            display: grid;
+            grid-template-rows: 0fr;
+            opacity: 0;
+            visibility: hidden;
+
+            transform: translateY(80px) scale(0.5);
+
+            transition:
+                grid-template-rows 0.9s ease,
+                transform 0.9s ease,
+                opacity 0.7s ease,
+                visibility 0.9s;
+        }
+
+        .photo-inner {
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        /* Gift photo frame */
+
+        .photo {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 10px;
+            margin-bottom: 15px;
+            background: #fff8e8;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+        }
+
+        /* Gift photo size */
+
+        .photo img {
+
+            width: 70vw;
+            max-height: 50vh;
+            height: auto;
+
+            display: block;
+            object-fit: contain;
+            border-radius: 6px;
+        }
+
+        .photo span {
+            color: #a41630;
+            font-size: clamp(14px, 2vw, 20px);
+            margin-top: 10px;
+        }
+
+        /* Christmas gift box */
+
+        .gift {
+            position: relative;
+            width: var(--box-width);
+            height: calc(var(--box-width) * 0.85);
+            margin-top: 55px;
+            cursor: pointer;
+            border: none;
+            background: transparent;
+            padding: 0;
+            transition: margin-top 0.8s ease;
+        }
+
+        /* Back of the box */
+
+        .back {
+            position: absolute;
+            bottom: 0;
+            left: 5%;
+            width: 90%;
+            height: 82%;
+            background: #78192c;
+            border-radius: 10px;
+            z-index: 1;
+        }
+
+        /* Front of the box */
+
+        .box {
+            position: absolute;
+            bottom: 0;
+            left: 5%;
+            width: 90%;
+            height: 72%;
+
+            background: linear-gradient(
+                120deg, #ed4055, #a41630
+            );
+
+            border-radius: 5px 5px 12px 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+            z-index: 3;
+        }
+
+        /* Golden ribbon */
+
+        .ribbon {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 18%;
+            height: 100%;
+
+            background: linear-gradient(
+                90deg, #bf852e, #ffe3a2, #d4a13e
+            );
+        }
+
+        /* Top of the Christmas box */
+
+        .lid {
+            position: absolute;
+            bottom: 70%;
+            left: 0;
+            width: 100%;
+            height: 22%;
+
+            background: linear-gradient(
+                120deg, #ff5265, #be203b
+            );
+
+            border-radius: 6px;
+            box-shadow: 0 5px 10px rgba(0,0,0,0.3);
+            z-index: 4;
+
+            opacity: 1;
+            visibility: visible;
+
+            transition:
+                transform 0.8s ease,
+                opacity 0.8s ease,
+                visibility 0.8s;
+        }
+
+        /* Golden bow */
+
+        .bow {
+            position: absolute;
+            bottom: 90%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 65%;
+            height: calc(var(--box-width) * 0.20);
+        }
+
+        .bow::before,
+        .bow::after {
+            content: "";
+            position: absolute;
+            width: 48%;
+            height: 85%;
+            border: clamp(5px, 1.5vw, 9px) solid #f5ca73;
+        }
+
+        .bow::before {
+            left: 0;
+            border-radius: 50% 50% 10% 50%;
+            transform: rotate(20deg);
+        }
+
+        .bow::after {
+            right: 0;
+            border-radius: 50% 50% 50% 10%;
+            transform: rotate(-20deg);
+        }
+
+        /* Make the lid disappear when opened */
+
+        .container.open .lid {
+
+            transform: translate(-80px, -150px)
+                       rotate(-35deg);
+
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        /* Reveal and enlarge the gift photo */
+
+        .container.open .photo-container {
+
+            grid-template-rows: 1fr;
+
+            opacity: 1;
+            visibility: visible;
+
+            transform: translateY(0) scale(1);
+
+            transition-delay: 0.3s;
+        }
+
+        /* Remove extra space when the box opens */
+
+        .container.open .gift {
+            margin-top: 0;
+        }
+
+        /* Open gift button */
+
+        #openButton {
+            padding: 14px 30px;
+            border: none;
+            border-radius: 30px;
+            background: #b8ad18;
+            color: #173b30;
+            font-size: clamp(15px, 2.5vw, 18px);
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            z-index: 5;
+        }
+
+        #openButton:hover {
+            background: #ffe3a2;
+            transform: scale(1.05);
+        }
+
+        #openButton:active {
+            transform: scale(0.95);
+        }
+
+        /* Footer */
+
+        .footer {
+            font-size: clamp(12px, 2vw, 15px);
+            color: #d4e4dc;
+            margin: 25px 0;
+            z-index: 1;
+        }
+
+        /* Falling snowflakes */
+
+        .snowflake {
+            position: fixed;
+            top: -30px;
+            color: white;
+            pointer-events: none;
+            animation: snowfall linear infinite;
+            z-index: 0;
+        }
+
+        @keyframes snowfall {
+
+            from {
+                transform: translateY(-30px);
+            }
+
+            to {
+                transform: translateY(110vh)
+                           translateX(50px);
+            }
+        }
+
+        /* Responsive settings for mobile phones */
+
+        @media screen and (max-width: 480px) {
+
+            body {
+                padding: 12px;
+            }
+
+            h1 {
+                font-size: 30px;
+            }
+
+            .container {
+                margin: 10px auto;
+            }
+
+            .photo {
+                padding: 7px;
+            }
+
+            .photo img {
+
+                /* Larger image on mobile devices */
+
+                width: 85vw;
+                max-height: 50vh;
+            }
+
+            #openButton {
+                padding: 12px 25px;
+            }
+        }
+
+        /* Responsive settings for tablets */
+
+        @media screen and (min-width: 481px)
+                      and (max-width: 1024px) {
+
+            .container {
+                margin: 20px auto;
+            }
+
+            #message {
+                max-width: 500px;
+            }
+
+            .photo img {
+                width: 50vw;
+                max-height: 50vh;
+            }
+        }
+
+        /* Responsive settings for desktop computers */
+
+        @media screen and (min-width: 1025px) {
+
+            .photo img {
+                width: 50vw;
+                max-height: 50vh;
+            }
+        }
+
+        /* Accessibility settings */
+
+        @media (prefers-reduced-motion: reduce) {
+
+            .snowflake {
+                display: none;
+            }
+
+            * {
+                transition: none !important;
+                animation: none !important;
+            }
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <!-- Christmas greeting -->
+
+    <h1>Merry Christmas! 🎄</h1>
+
+    <p id="message" aria-live="polite">
+
+        Here is your early Christmas present!.
+        Click the box to open your gift!
+
+    </p>
+
+    <!-- Main Christmas gift container -->
+
+    <div class="container" id="container">
+
+        <!-- Photo inside the Christmas gift -->
+
+        <div class="photo-container"
+             id="photo"
+             aria-hidden="true">
+
+            <div class="photo-inner">
+
+                <div class="photo">
+
+                    <!-- INSERT YOUR IMAGE HERE -->
+
+                    <img src="./gta6.jpg"
+                         alt="Your Christmas gift">
+
+                    <span>Enjoy your last days of Maternity Leave! </span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Christmas gift box -->
+
+        <button class="gift"
+                id="gift"
+                type="button"
+                onclick="openGift()"
+                aria-label="Open your Christmas gift"
+                aria-controls="photo"
+                aria-expanded="false">
+
+            <!-- Back of the Christmas box -->
+
+            <span class="back"></span>
+
+            <!-- Front of the Christmas box -->
+
+            <span class="box">
+
+                <span class="ribbon"></span>
+
+            </span>
+
+            <!-- Top of the Christmas box -->
+
+            <span class="lid">
+
+                <span class="ribbon"></span>
+
+                <span class="bow"></span>
+
+            </span>
+
+        </button>
+
+    </div>
+
+    <!-- Button to open the Christmas gift -->
+
+    <button id="openButton"
+            type="button"
+            onclick="openGift()"
+            aria-controls="photo"
+            aria-expanded="false">
+
+        🎁 Bruh open it
+
+    </button>
+
+    <!-- Footer message -->
+
+    <p class="footer">
+
+        I hope it isnt to much, i was bored  LOL
+
+    </p>
+
+    <script>
+
+        let isOpen = false;
+
+        // Open and close the Christmas gift
+
+        function openGift() {
+
+            const container =
+                document.getElementById("container");
+
+            const gift =
+                document.getElementById("gift");
+
+            const message =
+                document.getElementById("message");
+
+            const button =
+                document.getElementById("openButton");
+
+            const photo =
+                document.getElementById("photo");
+
+            isOpen = !isOpen;
+
+            container.classList.toggle("open", isOpen);
+
+            gift.setAttribute("aria-expanded", isOpen);
+
+            button.setAttribute("aria-expanded", isOpen);
+
+            photo.setAttribute("aria-hidden", !isOpen);
+
+            if (isOpen) {
+
+                gift.setAttribute(
+                    "aria-label",
+                    "Close your Christmas gift"
+                );
+
+                // Customize your Christmas message here
+
+                message.innerHTML =
+                    "Surprise! <br>" +
+                    "I hope you like your Christmas gift! " +
+                    "Thank you for being an amazing friend. " +
+                    "Specially during a difficult year";
+
+                button.innerHTML = "🎁 Wrap It Again";
+
+            } else {
+
+                gift.setAttribute(
+                    "aria-label",
+                    "Open your Christmas gift"
+                );
+
+                message.innerHTML =
+                    "I have a special Christmas surprise " +
+                    "for you. Click the box to open your gift!";
+
+                button.innerHTML = "🎁 Open Your Gift";
+
+            }
+        }
+
+        // Create falling snowflakes
+
+        function createSnow() {
+
+            // Fewer snowflakes on mobile devices
+
+            const snowCount =
+                window.innerWidth < 600 ? 30 : 60;
+
+            for (let i = 0; i < snowCount; i++) {
+
+                const snowflake =
+                    document.createElement("div");
+
+                snowflake.classList.add("snowflake");
+
+                snowflake.innerHTML = "❄";
+
+                snowflake.setAttribute(
+                    "aria-hidden", "true"
+                );
+
+                snowflake.style.left =
+                    Math.random() * 100 + "vw";
+
+                snowflake.style.fontSize =
+                    Math.random() * 15 + 5 + "px";
+
+                snowflake.style.opacity =
+                    Math.random() * 0.7 + 0.2;
+
+                snowflake.style.animationDuration =
+                    Math.random() * 10 + 5 + "s";
+
+                snowflake.style.animationDelay =
+                    Math.random() * -15 + "s";
+
+                document.body.appendChild(snowflake);
+
+            }
+        }
+
+        // Start the falling snow animation
+
+        createSnow();
+
+    </script>
+
+</body>
+
+</html>
